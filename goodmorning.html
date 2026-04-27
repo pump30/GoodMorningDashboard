@@ -4,200 +4,406 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>浴室信息看板</title>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,300&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #1a1a2e;
-      --card-start: #16213e;
-      --card-end: #0f3460;
-      --text-primary: #ffffff;
-      --text-secondary: rgba(255,255,255,0.7);
-      --accent-blue: #3a77f6;
-      --ielts-a: #74b9ff;
-      --ielts-b: #a29bfe;
-      --ielts-keyword: #ffeaa7;
-      --card-radius: 16px;
+      --bg: oklch(96% 0.01 75);
+      --surface: oklch(93% 0.012 75);
+      --text-primary: oklch(22% 0.01 60);
+      --text-secondary: oklch(50% 0.015 60);
+      --text-tertiary: oklch(65% 0.01 60);
+      --accent: oklch(45% 0.12 160);
+      --accent-light: oklch(92% 0.04 160);
+      --warm: oklch(55% 0.14 40);
+      --warm-light: oklch(92% 0.04 40);
+      --speaker-a: oklch(45% 0.12 160);
+      --speaker-b: oklch(50% 0.14 40);
+      --keyword: oklch(40% 0.12 80);
+      --border: oklch(82% 0.01 60);
+      --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
-      font-family: 'Roboto', system-ui, sans-serif;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
       background: var(--bg);
       color: var(--text-primary);
       width: 100vw;
       height: 100vh;
       overflow: hidden;
+      -webkit-font-smoothing: antialiased;
     }
 
-    .clock-overlay {
-      position: absolute;
-      top: 24px;
-      left: 28px;
-      z-index: 10;
-      pointer-events: none;
-    }
-    .clock-time {
-      font-size: 1.4em;
-      font-weight: 300;
-      opacity: 0.85;
-    }
-    .clock-date {
-      font-size: 0.75em;
-      color: var(--text-secondary);
-    }
-
-    .dashboard-grid {
+    .dashboard {
       display: grid;
-      grid-template-columns: 1fr 2fr;
-      grid-template-rows: 1fr 1fr;
-      gap: 12px;
-      padding: 16px;
-      width: 100%;
-      height: 100%;
+      grid-template-columns: 320px 1fr;
+      grid-template-rows: 1fr;
+      height: 100vh;
+      gap: 0;
     }
 
-    .card {
-      background: linear-gradient(135deg, var(--card-start), var(--card-end));
-      border-radius: var(--card-radius);
-      padding: 20px;
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 32px 28px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      overflow: hidden;
+    }
+
+    .main {
+      padding: 48px 48px 32px;
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
-    .card-title {
-      font-size: 0.85em;
+
+    .ielts-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .greeting {
+      margin-bottom: 24px;
+    }
+    .greeting-time {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 3.5rem;
+      font-weight: 300;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .greeting-date {
+      font-size: 0.875rem;
       color: var(--text-secondary);
+      margin-top: 8px;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+    }
+
+    .weather-section {
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .section-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-tertiary);
+      margin-bottom: 16px;
+      font-weight: 600;
+    }
+    .weather-main {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+    .weather-temp {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 2.8rem;
+      font-weight: 300;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+    .weather-icon {
+      font-size: 1.8rem;
+    }
+    .weather-desc {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      margin-top: 8px;
+    }
+    .weather-tags {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .weather-tag {
+      background: var(--accent-light);
+      color: var(--accent);
+      padding: 4px 12px;
+      border-radius: 100px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+    .weather-update {
+      font-size: 0.7rem;
+      color: var(--text-tertiary);
+      margin-top: 12px;
+    }
+
+    .music-section {
+      padding-bottom: 0;
+      border-bottom: none;
+      margin-bottom: 0;
+    }
+    .music-station {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1rem;
+      font-weight: 400;
+      font-style: italic;
+      color: var(--text-primary);
       margin-bottom: 12px;
     }
-    /* 天气卡片 */
-    .weather-body { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
-    .weather-main { display: flex; justify-content: space-between; align-items: center; }
-    .weather-temp { font-size: 3em; font-weight: 300; }
-    .weather-icon { font-size: 2.5em; }
-    .weather-desc { font-size: 1em; color: var(--text-secondary); margin-top: 4px; }
-    .weather-details { display: flex; gap: 8px; margin-top: auto; }
-    .weather-tag {
-      background: rgba(255,255,255,0.08);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 0.8em;
-      color: var(--text-secondary);
+    .music-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
-    .weather-update { font-size: 0.7em; color: rgba(255,255,255,0.4); margin-top: 8px; }
-
-    /* 雅思卡片 */
-    .ielts-body { flex: 1; display: flex; flex-direction: column; }
-    .ielts-topic { font-size: 0.8em; color: var(--accent-blue); margin-bottom: 12px; font-weight: 500; }
-    .ielts-dialogue { flex: 1; overflow-y: auto; }
-    .ielts-line { margin-bottom: 10px; font-size: 1.05em; line-height: 1.5; }
-    .ielts-line .speaker-a { color: var(--ielts-a); font-weight: 500; }
-    .ielts-line .speaker-b { color: var(--ielts-b); font-weight: 500; }
-    .ielts-vocab {
-      margin-top: auto;
-      padding-top: 10px;
-      border-top: 1px solid rgba(255,255,255,0.1);
-      font-size: 0.85em;
-      color: var(--text-secondary);
-      line-height: 1.6;
-    }
-    .ielts-vocab b { color: var(--ielts-keyword); font-weight: 500; }
-
-    /* 音乐卡片 */
-    .music-body { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
-    .music-station { font-size: 1em; text-align: center; color: var(--text-secondary); }
-    .music-controls { display: flex; justify-content: center; align-items: center; gap: 20px; }
     .music-btn {
-      background: rgba(255,255,255,0.08);
-      border: none;
-      color: var(--text-primary);
-      font-size: 1.4em;
-      width: 52px;
-      height: 52px;
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: background 0.2s;
+      transition: all 200ms var(--ease-out-quart);
     }
-    .music-btn:hover, .music-btn:active { background: rgba(255,255,255,0.15); }
-    .music-btn.play-btn { font-size: 1.6em; width: 60px; height: 60px; background: var(--accent-blue); }
-    .music-btn.play-btn:hover, .music-btn.play-btn:active { background: #5a93ff; }
-    .music-volume { display: flex; align-items: center; gap: 8px; }
+    .music-btn:hover { border-color: var(--text-secondary); color: var(--text-primary); }
+    .music-btn.play-btn {
+      width: 44px;
+      height: 44px;
+      background: var(--accent);
+      border-color: var(--accent);
+      color: oklch(98% 0 0);
+      font-size: 1rem;
+    }
+    .music-btn.play-btn:hover { background: oklch(40% 0.12 160); border-color: oklch(40% 0.12 160); }
+    .music-volume {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .music-volume-icon { font-size: 0.75rem; color: var(--text-tertiary); }
     .music-volume input[type="range"] {
       flex: 1;
       -webkit-appearance: none;
       appearance: none;
-      height: 4px;
-      background: rgba(255,255,255,0.15);
-      border-radius: 2px;
+      height: 2px;
+      background: var(--border);
+      border-radius: 1px;
       outline: none;
     }
     .music-volume input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
-      width: 16px;
-      height: 16px;
-      background: var(--accent-blue);
+      width: 14px;
+      height: 14px;
+      background: var(--accent);
       border-radius: 50%;
       cursor: pointer;
     }
-    .music-volume-icon { font-size: 0.9em; color: var(--text-secondary); }
 
-    /* 新闻卡片 */
-    .news-body { flex: 1; overflow-y: auto; }
-    .news-list { list-style: none; }
-    .news-list li { margin-bottom: 12px; }
-    .news-list a {
-      text-decoration: none;
+    .news-section-main {
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+      margin-top: 20px;
+    }
+    .news-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 24px;
+      margin-top: 12px;
+    }
+    .news-list li {
+      padding: 6px 0;
+    }
+    .news-list li:last-child { border-bottom: none; }
+    .news-list li span {
       color: var(--text-secondary);
-      font-size: 1.05em;
-      line-height: 1.5;
-      transition: color 0.2s;
+      font-size: 0.875rem;
+      line-height: 1.6;
       display: block;
     }
-    .news-list a::before { content: '· '; color: var(--accent-blue); }
-    .news-list a:hover, .news-list a:active { color: var(--text-primary); }
-    .news-error { color: var(--text-secondary); font-size: 0.95em; }
+    .news-error { color: var(--text-tertiary); font-size: 0.875rem; }
+
+    .ielts-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .ielts-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-tertiary);
+      font-weight: 600;
+    }
+    .ielts-topic {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.5rem;
+      font-weight: 400;
+      color: var(--accent);
+      flex: 1;
+    }
+    .ielts-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .ielts-action-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text-tertiary);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      transition: all 200ms var(--ease-out-quart);
+    }
+    .ielts-action-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .ielts-action-btn.speaking {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: oklch(98% 0 0);
+    }
+    .ielts-dialogue {
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 16px;
+    }
+    .ielts-qa {
+      margin-bottom: 24px;
+      position: relative;
+      padding-left: 32px;
+    }
+    .ielts-qa-play {
+      position: absolute;
+      left: 0;
+      top: 2px;
+      background: none;
+      border: none;
+      color: var(--text-tertiary);
+      cursor: pointer;
+      padding: 0;
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 200ms var(--ease-out-quart);
+    }
+    .ielts-qa-play:hover { color: var(--accent); }
+    .ielts-qa-play.speaking { color: var(--accent); }
+    .ielts-q {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--speaker-a);
+      margin-bottom: 6px;
+    }
+    .ielts-a {
+      font-size: 1.05rem;
+      line-height: 1.7;
+      color: var(--text-primary);
+    }
+    .ielts-vocab {
+      margin-top: auto;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .vocab-chip {
+      background: var(--warm-light);
+      padding: 6px 14px;
+      border-radius: 100px;
+      font-size: 0.8rem;
+      line-height: 1.4;
+      color: var(--text-secondary);
+    }
+    .vocab-chip b {
+      color: var(--keyword);
+      font-weight: 600;
+    }
+
+    .page-load .greeting-time,
+    .page-load .greeting-date,
+    .page-load .section-label,
+    .page-load .weather-main,
+    .page-load .ielts-topic,
+    .page-load .ielts-dialogue {
+      opacity: 0;
+      transform: translateY(12px);
+      animation: fadeUp 600ms var(--ease-out-quart) forwards;
+    }
+    .page-load .greeting-time { animation-delay: 0ms; }
+    .page-load .greeting-date { animation-delay: 80ms; }
+    .page-load .section-label { animation-delay: 120ms; }
+    .page-load .weather-main { animation-delay: 180ms; }
+    .page-load .ielts-topic { animation-delay: 200ms; }
+    .page-load .ielts-dialogue { animation-delay: 280ms; }
+
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .page-load .greeting-time,
+      .page-load .greeting-date,
+      .page-load .section-label,
+      .page-load .weather-main,
+      .page-load .ielts-topic,
+      .page-load .ielts-dialogue,
+      .page-load .ielts-vocab {
+        animation: none;
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
   </style>
 </head>
-<body>
-  <div class="clock-overlay">
-    <div class="clock-time" id="clock-time">--:--</div>
-    <div class="clock-date" id="clock-date">----年--月--日 星期-</div>
-  </div>
+<body class="page-load">
 
-  <div class="dashboard-grid">
-    <div class="card" id="weather-card" style="padding-top:60px;">
-      <div class="card-title">☁️ 天气</div>
-      <div class="weather-body">
-        <div>
-          <div class="weather-main">
-            <span class="weather-temp" id="w-temp">--°</span>
-            <span class="weather-icon" id="w-icon">🌤</span>
-          </div>
-          <div class="weather-desc" id="w-desc">加载中…</div>
-        </div>
-        <div>
-          <div class="weather-details">
-            <span class="weather-tag" id="w-humidity">湿度 --%</span>
-            <span class="weather-tag" id="w-wind">风速 --km/h</span>
-          </div>
-          <div class="weather-update" id="w-update"></div>
-        </div>
+  <div class="dashboard">
+    <aside class="sidebar">
+      <div class="greeting">
+        <div class="greeting-time" id="clock-time">--:--</div>
+        <div class="greeting-date" id="clock-date">----年--月--日 星期-</div>
       </div>
-    </div>
-    <div class="card" id="ielts-card">
-      <div class="card-title">📖 雅思每日对话</div>
-      <div class="ielts-body">
-        <div class="ielts-topic" id="ielts-topic"></div>
-        <div class="ielts-dialogue" id="ielts-dialogue"></div>
-        <div class="ielts-vocab" id="ielts-vocab"></div>
+
+      <div class="weather-section">
+        <div class="section-label">Weather</div>
+        <div class="weather-main">
+          <span class="weather-temp" id="w-temp">--°</span>
+          <span class="weather-icon" id="w-icon">🌤</span>
+        </div>
+        <div class="weather-desc" id="w-desc">加载中…</div>
+        <div class="weather-tags">
+          <span class="weather-tag" id="w-humidity">湿度 --%</span>
+          <span class="weather-tag" id="w-wind">风速 --km/h</span>
+        </div>
+        <div class="weather-update" id="w-update"></div>
       </div>
-    </div>
-    <div class="card" id="music-card">
-      <div class="card-title">🎵 音乐</div>
-      <div class="music-body">
+
+      <div class="music-section">
+        <div class="section-label">Radio</div>
         <div class="music-station" id="music-station">选择电台</div>
         <div class="music-controls">
           <button class="music-btn" id="btn-prev" aria-label="上一台">⏮</button>
@@ -209,22 +415,34 @@
           <input type="range" id="volume-slider" min="0" max="100" value="70">
           <span class="music-volume-icon">🔊</span>
         </div>
+        <audio id="audio-player" preload="none"></audio>
       </div>
-      <audio id="audio-player" preload="none"></audio>
-    </div>
-    <div class="card" id="news-card">
-      <div class="card-title">📰 今日要闻</div>
-      <div class="news-body">
+    </aside>
+
+    <main class="main">
+      <div class="ielts-section">
+        <div class="ielts-header">
+          <span class="ielts-label">Daily Dialogue</span>
+          <span class="ielts-topic" id="ielts-topic"></span>
+          <div class="ielts-actions">
+            <button class="ielts-action-btn" id="btn-ielts-speak" aria-label="朗读对话" title="朗读"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>
+            <button class="ielts-action-btn" id="btn-ielts-refresh" aria-label="换一篇" title="换一篇"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button>
+          </div>
+        </div>
+        <div class="ielts-dialogue" id="ielts-dialogue"></div>
+      </div>
+
+      <div class="news-section-main">
+        <div class="section-label">Headlines</div>
         <ul class="news-list" id="news-list">
           <li class="news-error">加载中…</li>
         </ul>
       </div>
-    </div>
+    </main>
   </div>
 
 <script>
-// ===== 配置 =====
-const CITY = '北京';
+let CITY = 'Shanghai';
 const STATIONS = [
   { name: '轻音乐电台', url: 'https://lhttp.qingting.fm/live/339/64k.mp3' },
   { name: '古典音乐', url: 'https://lhttp.qingting.fm/live/4915/64k.mp3' },
@@ -233,431 +451,7 @@ const STATIONS = [
 ];
 const WEEKDAYS = ['日','一','二','三','四','五','六'];
 
-// ===== 雅思对话数据 =====
-const IELTS_DIALOGUES = [
-  {
-    topic: "Weekend & Leisure",
-    dialogue: [
-      { speaker: "A", text: "What do you usually do on weekends?" },
-      { speaker: "B", text: "I tend to catch up on sleep and go hiking if the weather's nice." },
-      { speaker: "A", text: "That sounds relaxing. Do you prefer being outdoors?" },
-      { speaker: "B", text: "Absolutely. I find it refreshing to get some fresh air after a long week." }
-    ],
-    vocabulary: [
-      { word: "tend to", meaning: "倾向于" },
-      { word: "catch up on", meaning: "补上，弥补" },
-      { word: "refreshing", meaning: "令人神清气爽的" }
-    ]
-  },
-  {
-    topic: "Travel & Holidays",
-    dialogue: [
-      { speaker: "A", text: "Have you travelled anywhere interesting recently?" },
-      { speaker: "B", text: "I went on a road trip to Yunnan last month. The scenery was breathtaking." },
-      { speaker: "A", text: "How do you usually plan your trips?" },
-      { speaker: "B", text: "I'm quite spontaneous — I just book the flights and figure out the rest on the go." }
-    ],
-    vocabulary: [
-      { word: "breathtaking", meaning: "令人叹为观止的" },
-      { word: "spontaneous", meaning: "随性的，即兴的" },
-      { word: "on the go", meaning: "在途中，忙碌中" }
-    ]
-  },
-  {
-    topic: "Food & Cooking",
-    dialogue: [
-      { speaker: "A", text: "Do you enjoy cooking at home?" },
-      { speaker: "B", text: "I do, actually. I picked it up during the lockdown and now I'm quite into it." },
-      { speaker: "A", text: "What kind of food do you usually make?" },
-      { speaker: "B", text: "Mostly stir-fries and soups — nothing too fancy, but it's nutritious." }
-    ],
-    vocabulary: [
-      { word: "pick up", meaning: "学会，开始（新技能）" },
-      { word: "be into", meaning: "对…感兴趣" },
-      { word: "nutritious", meaning: "有营养的" }
-    ]
-  },
-  {
-    topic: "Sports & Fitness",
-    dialogue: [
-      { speaker: "A", text: "Do you follow any sports?" },
-      { speaker: "B", text: "I'm a huge basketball fan. I also try to hit the gym three times a week." },
-      { speaker: "A", text: "What motivates you to stay active?" },
-      { speaker: "B", text: "It's mainly about stress relief. Exercise really helps me clear my head." }
-    ],
-    vocabulary: [
-      { word: "hit the gym", meaning: "去健身房" },
-      { word: "stress relief", meaning: "缓解压力" },
-      { word: "clear one's head", meaning: "让头脑清醒" }
-    ]
-  },
-  {
-    topic: "Weather & Seasons",
-    dialogue: [
-      { speaker: "A", text: "What's your favourite season?" },
-      { speaker: "B", text: "I'd say autumn. The temperature is mild and the foliage is stunning." },
-      { speaker: "A", text: "Do you think the weather affects your mood?" },
-      { speaker: "B", text: "Definitely. Gloomy days make me feel sluggish, while sunny weather lifts my spirits." }
-    ],
-    vocabulary: [
-      { word: "mild", meaning: "温和的" },
-      { word: "foliage", meaning: "树叶（总称）" },
-      { word: "sluggish", meaning: "无精打采的" }
-    ]
-  },
-  {
-    topic: "Work & Career",
-    dialogue: [
-      { speaker: "A", text: "What do you do for a living?" },
-      { speaker: "B", text: "I work in software development. It's demanding but rewarding." },
-      { speaker: "A", text: "Would you like to change your career in the future?" },
-      { speaker: "B", text: "I've been toying with the idea of going freelance for more flexibility." }
-    ],
-    vocabulary: [
-      { word: "demanding", meaning: "要求高的" },
-      { word: "rewarding", meaning: "有回报的" },
-      { word: "toy with the idea", meaning: "考虑（某个想法）" }
-    ]
-  },
-  {
-    topic: "Hobbies & Interests",
-    dialogue: [
-      { speaker: "A", text: "What do you like to do in your spare time?" },
-      { speaker: "B", text: "I've recently taken up watercolour painting. It's very therapeutic." },
-      { speaker: "A", text: "How did you get started?" },
-      { speaker: "B", text: "A friend dragged me to a workshop, and I've been hooked ever since." }
-    ],
-    vocabulary: [
-      { word: "take up", meaning: "开始从事" },
-      { word: "therapeutic", meaning: "有治愈效果的" },
-      { word: "hooked", meaning: "着迷的" }
-    ]
-  },
-  {
-    topic: "Music & Entertainment",
-    dialogue: [
-      { speaker: "A", text: "What kind of music are you into?" },
-      { speaker: "B", text: "I listen to a bit of everything, but I have a soft spot for jazz." },
-      { speaker: "A", text: "Do you play any instruments?" },
-      { speaker: "B", text: "I dabble in guitar. I'm self-taught, so I'm not very polished." }
-    ],
-    vocabulary: [
-      { word: "have a soft spot for", meaning: "对…情有独钟" },
-      { word: "dabble in", meaning: "涉猎，浅尝" },
-      { word: "self-taught", meaning: "自学的" }
-    ]
-  },
-  {
-    topic: "Reading & Books",
-    dialogue: [
-      { speaker: "A", text: "Do you read much?" },
-      { speaker: "B", text: "I try to read at least one book a month. I'm into non-fiction at the moment." },
-      { speaker: "A", text: "Any recommendations?" },
-      { speaker: "B", text: "Sapiens by Yuval Harari is a must-read. It gives you a whole new perspective." }
-    ],
-    vocabulary: [
-      { word: "non-fiction", meaning: "非虚构类" },
-      { word: "must-read", meaning: "必读之作" },
-      { word: "perspective", meaning: "视角，观点" }
-    ]
-  },
-  {
-    topic: "City & Hometown",
-    dialogue: [
-      { speaker: "A", text: "Where are you from originally?" },
-      { speaker: "B", text: "I grew up in a small coastal town. It's quite laid-back compared to the city." },
-      { speaker: "A", text: "Do you miss it?" },
-      { speaker: "B", text: "Occasionally. I miss the pace of life, but I appreciate the opportunities here." }
-    ],
-    vocabulary: [
-      { word: "laid-back", meaning: "悠闲的" },
-      { word: "pace of life", meaning: "生活节奏" },
-      { word: "occasionally", meaning: "偶尔" }
-    ]
-  },
-  {
-    topic: "Technology & Gadgets",
-    dialogue: [
-      { speaker: "A", text: "Are you into gadgets and tech?" },
-      { speaker: "B", text: "I'm a bit of a tech geek. I always keep an eye on the latest releases." },
-      { speaker: "A", text: "What's the most useful gadget you own?" },
-      { speaker: "B", text: "Probably my noise-cancelling headphones. They're a lifesaver on public transport." }
-    ],
-    vocabulary: [
-      { word: "keep an eye on", meaning: "关注" },
-      { word: "lifesaver", meaning: "救星，非常有用的东西" },
-      { word: "noise-cancelling", meaning: "降噪的" }
-    ]
-  },
-  {
-    topic: "Shopping & Fashion",
-    dialogue: [
-      { speaker: "A", text: "Do you enjoy shopping?" },
-      { speaker: "B", text: "Not particularly. I prefer shopping online — it saves a lot of hassle." },
-      { speaker: "A", text: "Do you follow fashion trends?" },
-      { speaker: "B", text: "Not really. I go for comfort over style. My wardrobe is mostly basics." }
-    ],
-    vocabulary: [
-      { word: "hassle", meaning: "麻烦" },
-      { word: "go for", meaning: "选择，偏好" },
-      { word: "wardrobe", meaning: "衣柜；全部衣物" }
-    ]
-  },
-  {
-    topic: "Environment & Nature",
-    dialogue: [
-      { speaker: "A", text: "Are you concerned about environmental issues?" },
-      { speaker: "B", text: "Very much so. I try to cut down on single-use plastics where I can." },
-      { speaker: "A", text: "What else do you do to help?" },
-      { speaker: "B", text: "I take public transport and buy second-hand when possible. Every little helps." }
-    ],
-    vocabulary: [
-      { word: "cut down on", meaning: "减少" },
-      { word: "single-use", meaning: "一次性的" },
-      { word: "every little helps", meaning: "积少成多" }
-    ]
-  },
-  {
-    topic: "Education & Learning",
-    dialogue: [
-      { speaker: "A", text: "Are you studying anything at the moment?" },
-      { speaker: "B", text: "I'm preparing for IELTS, actually. It's quite a steep learning curve." },
-      { speaker: "A", text: "What part do you find most challenging?" },
-      { speaker: "B", text: "Speaking, hands down. Thinking on your feet in a foreign language is tough." }
-    ],
-    vocabulary: [
-      { word: "steep learning curve", meaning: "学习难度大" },
-      { word: "hands down", meaning: "毫无疑问地" },
-      { word: "think on one's feet", meaning: "随机应变" }
-    ]
-  },
-  {
-    topic: "Sleep & Daily Routine",
-    dialogue: [
-      { speaker: "A", text: "Are you a morning person or a night owl?" },
-      { speaker: "B", text: "Definitely a night owl. I do my best work after midnight." },
-      { speaker: "A", text: "Does that affect your daily routine?" },
-      { speaker: "B", text: "It does. I struggle to get up early, so I've shifted my schedule accordingly." }
-    ],
-    vocabulary: [
-      { word: "night owl", meaning: "夜猫子" },
-      { word: "struggle to", meaning: "费力做…" },
-      { word: "accordingly", meaning: "相应地" }
-    ]
-  },
-  {
-    topic: "Friends & Social Life",
-    dialogue: [
-      { speaker: "A", text: "How often do you meet up with friends?" },
-      { speaker: "B", text: "About once a week. We usually grab dinner or go to a café." },
-      { speaker: "A", text: "Do you prefer one-on-one meetups or group hangouts?" },
-      { speaker: "B", text: "One-on-one, definitely. You can have deeper conversations that way." }
-    ],
-    vocabulary: [
-      { word: "meet up with", meaning: "和…见面" },
-      { word: "grab dinner", meaning: "（随便）吃个饭" },
-      { word: "hangout", meaning: "聚会" }
-    ]
-  },
-  {
-    topic: "Movies & TV Shows",
-    dialogue: [
-      { speaker: "A", text: "Have you watched anything good lately?" },
-      { speaker: "B", text: "I've been binge-watching a Korean drama. It's incredibly addictive." },
-      { speaker: "A", text: "Do you prefer watching at home or going to the cinema?" },
-      { speaker: "B", text: "At home, mostly. I like being able to pause and snack whenever I want." }
-    ],
-    vocabulary: [
-      { word: "binge-watch", meaning: "刷剧" },
-      { word: "addictive", meaning: "令人上瘾的" },
-      { word: "snack", meaning: "吃零食" }
-    ]
-  },
-  {
-    topic: "Pets & Animals",
-    dialogue: [
-      { speaker: "A", text: "Do you have any pets?" },
-      { speaker: "B", text: "I have a golden retriever. He's a handful but very affectionate." },
-      { speaker: "A", text: "Would you consider getting another pet?" },
-      { speaker: "B", text: "Maybe a cat someday. They're more low-maintenance than dogs." }
-    ],
-    vocabulary: [
-      { word: "a handful", meaning: "难管的" },
-      { word: "affectionate", meaning: "充满感情的" },
-      { word: "low-maintenance", meaning: "不需要太多打理的" }
-    ]
-  },
-  {
-    topic: "Health & Wellbeing",
-    dialogue: [
-      { speaker: "A", text: "What do you do to stay healthy?" },
-      { speaker: "B", text: "I try to eat balanced meals and squeeze in some exercise every day." },
-      { speaker: "A", text: "Do you think people pay enough attention to their health?" },
-      { speaker: "B", text: "Not really. Most people take their health for granted until something goes wrong." }
-    ],
-    vocabulary: [
-      { word: "balanced meals", meaning: "均衡膳食" },
-      { word: "squeeze in", meaning: "挤出时间做" },
-      { word: "take for granted", meaning: "认为理所当然" }
-    ]
-  },
-  {
-    topic: "Transport & Commuting",
-    dialogue: [
-      { speaker: "A", text: "How do you get to work every day?" },
-      { speaker: "B", text: "I take the subway. It's packed during rush hour, but it beats driving." },
-      { speaker: "A", text: "Would you consider cycling?" },
-      { speaker: "B", text: "I would, but the traffic here is a nightmare. It doesn't feel safe." }
-    ],
-    vocabulary: [
-      { word: "packed", meaning: "拥挤的" },
-      { word: "rush hour", meaning: "高峰时段" },
-      { word: "a nightmare", meaning: "噩梦般的（情况）" }
-    ]
-  },
-  {
-    topic: "Neighbours & Community",
-    dialogue: [
-      { speaker: "A", text: "Do you get along well with your neighbours?" },
-      { speaker: "B", text: "We're on good terms. We look out for each other, which is reassuring." },
-      { speaker: "A", text: "Is community spirit important to you?" },
-      { speaker: "B", text: "Very. It makes a big difference to feel a sense of belonging where you live." }
-    ],
-    vocabulary: [
-      { word: "on good terms", meaning: "关系好" },
-      { word: "look out for", meaning: "照看，关照" },
-      { word: "sense of belonging", meaning: "归属感" }
-    ]
-  },
-  {
-    topic: "Photography & Art",
-    dialogue: [
-      { speaker: "A", text: "Do you take many photos?" },
-      { speaker: "B", text: "All the time. I'm a bit obsessed with capturing everyday moments." },
-      { speaker: "A", text: "Do you prefer phone photography or proper cameras?" },
-      { speaker: "B", text: "Phone, honestly. The convenience outweighs the quality difference for casual shots." }
-    ],
-    vocabulary: [
-      { word: "obsessed with", meaning: "痴迷于" },
-      { word: "outweigh", meaning: "超过，胜过" },
-      { word: "casual shots", meaning: "随手拍" }
-    ]
-  },
-  {
-    topic: "Gardens & Plants",
-    dialogue: [
-      { speaker: "A", text: "Do you have any plants at home?" },
-      { speaker: "B", text: "A few succulents on my windowsill. They're pretty low-maintenance." },
-      { speaker: "A", text: "Would you like to have a garden?" },
-      { speaker: "B", text: "I'd love one. There's something deeply satisfying about growing your own herbs." }
-    ],
-    vocabulary: [
-      { word: "succulent", meaning: "多肉植物" },
-      { word: "windowsill", meaning: "窗台" },
-      { word: "satisfying", meaning: "令人满足的" }
-    ]
-  },
-  {
-    topic: "Childhood Memories",
-    dialogue: [
-      { speaker: "A", text: "What's your fondest childhood memory?" },
-      { speaker: "B", text: "Spending summers at my grandparents' farm. It was absolute bliss." },
-      { speaker: "A", text: "Do you think childhood shapes who we become?" },
-      { speaker: "B", text: "Without a doubt. Those early experiences leave a lasting impression." }
-    ],
-    vocabulary: [
-      { word: "fondest", meaning: "最美好的" },
-      { word: "bliss", meaning: "极乐" },
-      { word: "lasting impression", meaning: "持久的印象" }
-    ]
-  },
-  {
-    topic: "Festivals & Celebrations",
-    dialogue: [
-      { speaker: "A", text: "What's your favourite festival?" },
-      { speaker: "B", text: "Spring Festival, without question. The whole family gets together — it's heartwarming." },
-      { speaker: "A", text: "Do you think traditional festivals are losing their appeal?" },
-      { speaker: "B", text: "Somewhat. Young people are more drawn to trendy events, but the traditions still hold up." }
-    ],
-    vocabulary: [
-      { word: "heartwarming", meaning: "暖心的" },
-      { word: "losing appeal", meaning: "失去吸引力" },
-      { word: "hold up", meaning: "经受住考验" }
-    ]
-  },
-  {
-    topic: "Languages & Communication",
-    dialogue: [
-      { speaker: "A", text: "How many languages do you speak?" },
-      { speaker: "B", text: "Just Mandarin and English. I dabble in Japanese but I'm nowhere near fluent." },
-      { speaker: "A", text: "What's the hardest part of learning a new language?" },
-      { speaker: "B", text: "Staying consistent. It's easy to lose momentum if you don't practise daily." }
-    ],
-    vocabulary: [
-      { word: "nowhere near", meaning: "远远不到" },
-      { word: "fluent", meaning: "流利的" },
-      { word: "momentum", meaning: "势头，动力" }
-    ]
-  },
-  {
-    topic: "Gifts & Giving",
-    dialogue: [
-      { speaker: "A", text: "Do you enjoy giving gifts?" },
-      { speaker: "B", text: "I love it, though I find it tricky to pick the right thing sometimes." },
-      { speaker: "A", text: "What's the best gift you've ever received?" },
-      { speaker: "B", text: "A handwritten letter from a close friend. It meant the world to me." }
-    ],
-    vocabulary: [
-      { word: "tricky", meaning: "棘手的" },
-      { word: "handwritten", meaning: "手写的" },
-      { word: "mean the world to", meaning: "对…意义重大" }
-    ]
-  },
-  {
-    topic: "Public Spaces & Parks",
-    dialogue: [
-      { speaker: "A", text: "Do you often visit parks or public spaces?" },
-      { speaker: "B", text: "Quite often. There's a lovely park near my flat that I stroll through after work." },
-      { speaker: "A", text: "What do you think makes a good public space?" },
-      { speaker: "B", text: "Greenery, seating, and a sense of openness. It should feel like an escape from the city." }
-    ],
-    vocabulary: [
-      { word: "stroll", meaning: "散步" },
-      { word: "greenery", meaning: "绿化，绿植" },
-      { word: "openness", meaning: "开阔感" }
-    ]
-  },
-  {
-    topic: "Time Management",
-    dialogue: [
-      { speaker: "A", text: "How do you manage your time?" },
-      { speaker: "B", text: "I rely heavily on to-do lists. Without them, things slip through the cracks." },
-      { speaker: "A", text: "Do you ever procrastinate?" },
-      { speaker: "B", text: "All the time, unfortunately. I tend to put off tasks I find daunting." }
-    ],
-    vocabulary: [
-      { word: "slip through the cracks", meaning: "被遗漏" },
-      { word: "procrastinate", meaning: "拖延" },
-      { word: "daunting", meaning: "令人畏惧的" }
-    ]
-  },
-  {
-    topic: "Dreams & Ambitions",
-    dialogue: [
-      { speaker: "A", text: "Do you have any big dreams for the future?" },
-      { speaker: "B", text: "I'd love to run my own business one day. Something in the creative field." },
-      { speaker: "A", text: "What's stopping you?" },
-      { speaker: "B", text: "Mainly the financial risk. But I'm saving up and doing research on the side." }
-    ],
-    vocabulary: [
-      { word: "run a business", meaning: "经营生意" },
-      { word: "financial risk", meaning: "财务风险" },
-      { word: "on the side", meaning: "业余地" }
-    ]
-  }
-];
-
-// ===== 时钟模块 =====
+let IELTS_DATA = [{"topic":"Chocolate","questions":[{"q":"How often do you eat chocolate?","a":"I eat dark chocolate once or twice a month, depending on my mood. It tastes better than other snacks and it's a childhood memory for me."},{"q":"Do you think it is good to use chocolate as gifts to others?","a":"Yes, giving chocolate as a gift is a great idea, especially for Valentine's Day or special anniversaries."},{"q":"Did you like chocolate when you were a child?","a":"When I was a kid, I would eat milk chocolate once or twice a week. Every time my family went to the supermarket, I would ask my mom to buy chocolate for me."},{"q":"Why do you think chocolate is so popular worldwide?","a":"Chocolate is very simple to make delicious. Also, it has so many stimulating chemicals in it that almost nothing compares."}]},{"topic":"Small Businesses","questions":[{"q":"Do you know many small businesses?","a":"Yes, the milk tea shops around the street corner are my favorite small businesses. I find that small businesses are closer to our lives than big companies."},{"q":"Have you ever worked in small businesses?","a":"Not really. I have only worked in international companies. But after all these years, I'd love to try something new in smaller industries."},{"q":"Do you prefer buying from big companies or small businesses?","a":"I prefer big companies because they can produce products more efficiently at scale, which usually means better quality and lower prices."},{"q":"Have you ever thought about starting your own business?","a":"Not really. I'm quite conservative, so starting one's own company is risky. We saw so many small businesses closing down during covid."}]},{"topic":"T-shirts","questions":[{"q":"Do you like wearing T-shirts?","a":"T-shirts are very popular among young people. I like wearing them because they are comfortable and I can even wear them to do sports."},{"q":"How often do you wear T-shirts?","a":"I wear T-shirts in summer about every day. I especially love white T-shirts. They can be casual or formal depending on the cutting."},{"q":"Do you like T-shirts with pictures on them?","a":"I do like T-shirts with well-designed pictures or prints. Many brands have exquisite Chinese classic prints that make T-shirts look unique."},{"q":"Do you think older people wearing T-shirts are fashionable?","a":"Absolutely. Fashion is about personal style, and anyone of any age can express themselves through T-shirts. They are versatile and can be styled in many ways."}]},{"topic":"The Space and the Stars","questions":[{"q":"Have you ever learned about space and the stars at school?","a":"Yes, we studied the solar system, galaxies, and celestial bodies, which sparked my interest in astronomy."},{"q":"Would you like to find out more about space and the stars?","a":"Absolutely. The vastness and mysteries of the universe fascinate me. Delving into cosmology and astrophysics would be both enlightening and awe-inspiring."},{"q":"Do you enjoy watching science-fiction films set in space?","a":"Yes, they depict imaginative scenarios of space exploration and futuristic technology, which captivate my imagination and curiosity."},{"q":"Do you want to go into outer space in the future?","a":"While the idea is intriguing, it is not a priority for me. I appreciate the wonders of space from afar and prefer to explore through other means."}]},{"topic":"Libraries","questions":[{"q":"Do you often go to the library?","a":"Honestly, I go less often than in the past because online reading is available at any time. But I do think going to the library is still a better choice."},{"q":"Did you go to the library when you were a kid?","a":"When I was a kid, I always went to the library with my friends. We were required to read a book every month and make a presentation."},{"q":"Do Chinese kids often go to the library?","a":"Yes, many parents take their kids to the library every weekend. Reading in the library is beneficial for kids because they could learn more by deep reading."},{"q":"What do you usually do in the library?","a":"I read magazines, newspapers and books. Sometimes I bring my laptop to write essays. The WiFi in my school library is quite strong."}]},{"topic":"Childhood Memory","questions":[{"q":"What did you enjoy doing as a child?","a":"I enjoyed playing outdoors with friends, exploring nature, and engaging in imaginative play. I also loved reading books and drawing."},{"q":"Did you enjoy your childhood?","a":"Yes, immensely. It was a time of innocence, discovery, and learning. I have fond memories of carefree days spent playing with friends."},{"q":"What are your best childhood memories?","a":"Family vacations, celebrations with loved ones, and special moments spent with friends around the dinner table."},{"q":"Is it better for children to grow up in the city or countryside?","a":"It depends. The city provides diverse opportunities, while the countryside offers closer connection to nature and a sense of community."}]},{"topic":"Happy Things","questions":[{"q":"What made you happy when you were little?","a":"I was extremely happy going to the amusement park. I also got excited upon receiving gifts on my birthday or other important events."},{"q":"What will make you feel happy in the future?","a":"A sense of satisfaction makes me happy. For example, I felt pleased when I got the scholarship after working hard."},{"q":"Is there anything that made you feel happy lately?","a":"I visited my parents last weekend and had a great dinner together. I was glad to learn my father got a big promotion."},{"q":"When do you feel happy at work?","a":"Honestly, I feel happiest when I'm about to finish work. It can be stressful, so when the day is about to end, I can finally relax."}]},{"topic":"Staying Up Late","questions":[{"q":"Do you sometimes go to bed very late?","a":"Not really. Being a night owl takes a toll on body function and work efficiency. A good night's sleep helps me have a clear and alert brain."},{"q":"Did you stay up late when you were a child?","a":"Seldom. My parents strictly regulated my timetable and I had to go to bed before 10 pm because they believed enough sleep is conducive to brain growth."},{"q":"How do you feel the morning after a late night?","a":"I would wake up tired, yawn during conversations, and nearly fall asleep during the day. It may also lead to dark circles under the eyes."},{"q":"What do you like to do when you stay up late?","a":"If I had to burn the midnight oil, I'd probably finish pending work, binge-watch a TV series, or talk to a friend over the phone."}]},{"topic":"Numbers","questions":[{"q":"What is your favorite number? Why?","a":"My favorite number is 7. In Chinese culture, 7 is considered lucky and auspicious. It symbolizes harmony, perfection, and prosperity."},{"q":"Do you usually use numbers?","a":"Yes, I frequently use numbers in daily life for counting, measuring, calculating, and keeping track of time."},{"q":"Are you good at math?","a":"Yes, maths has always been my favourite subject. I have a good grasp of mathematical concepts and enjoy solving problems."},{"q":"Are you good at remembering phone numbers?","a":"Yes, I find it helpful to associate numbers with patterns or personal significance, which aids in retention."}]},{"topic":"Jewelry","questions":[{"q":"When do people give jewellery in your country?","a":"People often give jewelry during weddings, engagements, or anniversaries as a symbol of love. During major holidays, gifting jewelry is also common."},{"q":"What type of jewellery do you like best?","a":"I prefer traditional Chinese jade ornaments. Jade holds great cultural significance in China and is believed to bring luck and protection."},{"q":"Have you ever given jewellery as a gift?","a":"Yes, I presented my mother with jade earrings as a token of appreciation. The significance of jade in Chinese culture made the gift meaningful."},{"q":"How often do you wear jewellery?","a":"Occasionally, for special events or to add a touch to my outfit. In daily life, I tend to opt for minimal jewelry like a subtle bracelet."}]},{"topic":"Art","questions":[{"q":"Do you like art?","a":"Not really. I was never quite into art and when I was a kid, I hated going to art classes. To me, art is a waste of time."},{"q":"Do you like visiting art galleries?","a":"Occasionally I spend my weekend with friends in art galleries. The purpose was never to appreciate art — it's mainly about hanging out with friends."},{"q":"Do you want to be an artist?","a":"Definitely not. Many artists are destitute and can't even support their basic living. I don't have the talent for it either."},{"q":"Do you like modern art or traditional art?","a":"I'm more into traditional art, especially Chinese paintings. I can find a sense of harmony and peace in them, which modern art can't offer."}]},{"topic":"Keys","questions":[{"q":"Do you usually carry a lot of keys?","a":"Not anymore. We live in a world with electronic locks, so bringing a key sometimes becomes unnecessary. Why bother when you have a fingerprint?"},{"q":"Do you often forget to take keys when you go out?","a":"Not really. I'm careful and usually check four things before going out: phone, ID card, charger, and key. These are my going-out essentials."},{"q":"Have you ever lost any keys?","a":"In my childhood, I lost the key to my home once. My parents were both at work, so I had to call a locksmith to help me get in."},{"q":"Is it a good idea to leave a key with a neighbor?","a":"I'd rather not. Our relationships with neighbors aren't that close. Also, it could be complicated if your house got robbed and the neighbor had the key."}]},{"topic":"Weekends","questions":[{"q":"Is the weekend your favourite part of the week?","a":"Definitely. It's a time to unwind, spend quality time with friends and family, and pursue activities I enjoy."},{"q":"What did you do last weekend?","a":"I spent my time learning guitar on my own and went out with friends to play basketball. Physical exercise is crucial to my health."},{"q":"Do you prefer to plan your weekends?","a":"Usually I'll hang out with friends. We visit popular pubs or exhibition halls, where we can enjoy food and learn about arts and history."},{"q":"Do you ever work or study at the weekends?","a":"It depends on how tired I am. If it was a heavy week, I'd rest one day. Otherwise, I'd go out and have fun with friends."}]},{"topic":"Sharing Things","questions":[{"q":"Do you have anything to share with others recently?","a":"I've been sharing interesting articles and videos with my friends, especially those related to travel, technology, and culture."},{"q":"What kind of things are not suitable for sharing?","a":"Private family issues or confidential information are not suitable. It's essential to respect privacy boundaries."},{"q":"What do you like to share with others?","a":"I enjoy sharing positive experiences, knowledge, and resources. Whether it's recommending a good book or sharing travel tips."},{"q":"Did your parents teach you to share as a child?","a":"Yes, they emphasized the importance of generosity, empathy, and cooperation, teaching me to share toys, snacks, and experiences."}]},{"topic":"News","questions":[{"q":"Are you very interested in the news?","a":"Yes, it's important to stay informed about current events. Being knowledgeable about the latest news helps us make informed decisions."},{"q":"How do you usually find news?","a":"I browse news websites and use news apps on my smartphone. Social media also plays a role in keeping me informed about current events."},{"q":"How do your friends get news?","a":"Many use social media platforms for headlines. Some prefer news apps for quick updates, while others rely on news websites for in-depth coverage."},{"q":"Do you often talk with friends about the news?","a":"Yes, we enjoy discussing current events, especially if something noteworthy has happened. It's a great way to exchange opinions and share perspectives."}]},{"topic":"Language","questions":[{"q":"What languages do you speak?","a":"I'm fluent in Chinese Mandarin, which I use most often. I've been studying English for a few years and I know a little Japanese and French."},{"q":"What languages would you like to learn?","a":"I'd love to learn Japanese because I'm fascinated by the culture. Being able to watch anime and read manga in the original language would be amazing."},{"q":"How do you learn a foreign language?","a":"Through a combination of courses, practicing with native speakers, and immersing myself in the language through media like movies, podcasts, and books."},{"q":"How are languages taught in your school?","a":"Through classroom instruction, textbooks, multimedia resources, and interactive activities. We also have language labs and conversation practice sessions."}]},{"topic":"Relax","questions":[{"q":"What would you do to relax?","a":"I enjoy listening to music, practicing mindfulness meditation, and taking walks in nature. These activities help me unwind and recharge."},{"q":"Is doing sports a good way to relax?","a":"Definitely. Physical activities like swimming or jogging help release endorphins and reduce stress. It's one of the best ways to clear your mind."},{"q":"Is vacation a good time to relax?","a":"Yes, vacations provide an excellent opportunity to relax. Taking a break from daily routines allows me to recharge both physically and mentally."},{"q":"Do students need more relaxing time?","a":"Yes. Academic pressures can be overwhelming, and a healthy balance between study and relaxation is essential for well-being and long-term performance."}]},{"topic":"Life Stage","questions":[{"q":"What did you often do with friends in your childhood?","a":"We played games outdoors — riding bicycles, playing hide-and-seek, and exploring our neighborhood. Those were some of the best times."},{"q":"Is childhood the most important stage of life?","a":"While every stage holds significance, childhood is particularly important as it shapes our fundamental values, beliefs, and personality traits."},{"q":"What is your favorite stage of life so far?","a":"My university years. It was a time of personal growth, exploration, and building lasting friendships that I still cherish today."}]},{"topic":"Staying at Home","questions":[{"q":"Are you a person who likes to stay at home?","a":"Yes, I love being at home, especially when I need to relax and recharge. Home is my personal sanctuary where I can unwind after a long day."},{"q":"What do you usually do at home?","a":"I read, cook, watch movies, and sometimes do light exercises. I also enjoy spending quality time with my family and playing with my cat."},{"q":"What did you often do at home as a child?","a":"I played with toys, watched cartoons, and engaged in imaginative play. I also spent time reading books and drawing pictures."},{"q":"Do you prefer free time at home or outside?","a":"It depends on my mood and the weather. Sometimes I prefer the comfort of home, while other times I enjoy exploring new places or meeting friends."}]},{"topic":"Morning Routines","questions":[{"q":"What do you do in the mornings?","a":"I wake up early, freshen up, and have a nutritious breakfast. Then I review my schedule for the day and commute to work."},{"q":"Is breakfast important to you?","a":"Very important. It sets the tone for the rest of the day and provides the energy needed to stay focused and productive throughout the morning."},{"q":"What is your morning routine?","a":"I wake up at 7 AM, do some light stretching, take a shower, have breakfast, and then head to work. On weekends, I sleep in a bit."},{"q":"Do you like mornings?","a":"I have a love-hate relationship with mornings. I appreciate the tranquility of early mornings, but sometimes find it challenging to wake up early."}]},{"topic":"Asking for Help","questions":[{"q":"Do you ask for help when you have a problem?","a":"Yes, it shows self-awareness and a willingness to learn from others. I believe seeking help is a sign of strength, not weakness."},{"q":"Should children learn to help others?","a":"Absolutely. Teaching children to help others fosters empathy, kindness, and a sense of social responsibility from a young age."},{"q":"What kind of help do you usually ask for?","a":"I ask for help with technical problems, academic questions, or when I need advice on important decisions. I also ask for directions when lost."},{"q":"Have you ever refused to help others?","a":"Rarely. I try my best to help whenever I can. But there have been occasions when I couldn't help due to time constraints or lack of expertise."}]},{"topic":"Flowers","questions":[{"q":"What kind of flowers do you know?","a":"I know roses, lilies, sunflowers, tulips, and orchids. Among these, roses and sunflowers are my favorites because of their vibrant colors."},{"q":"Are there flowers with special meanings in your country?","a":"Yes, the peony symbolizes wealth and prosperity. Lotus flowers represent purity and enlightenment. They both hold deep cultural significance in China."},{"q":"Have you planted any flowers?","a":"Yes, I've planted roses and sunflowers in my garden. It's very rewarding to watch them grow and bloom throughout the season."},{"q":"Have you ever sent flowers to others?","a":"Yes, I've sent flowers to my mother on Mother's Day and to friends on their birthdays. Flowers are a lovely way to express care and appreciation."}]},{"topic":"Breakfast","questions":[{"q":"What do you usually have for breakfast?","a":"I usually have toast with eggs, a bowl of porridge, or fruits with yogurt. Sometimes I grab a coffee on the go when I'm in a hurry."},{"q":"Do you think breakfast is important?","a":"Absolutely. It provides the energy and nutrients needed to kickstart the day and maintain focus throughout the morning."},{"q":"What did you have for breakfast as a child?","a":"My mom would prepare traditional Chinese breakfast like steamed buns, soy milk, and rice porridge. It was always warm and filling."},{"q":"Has your breakfast changed compared to when you were a child?","a":"Yes, quite a bit. As a child I had traditional Chinese breakfast prepared by my mom. Now I tend to have simpler, quicker options due to my busy schedule."}]},{"topic":"Weather","questions":[{"q":"What's the weather like where you live?","a":"Shanghai has distinct four seasons. Summers are hot and humid, winters are cold and damp. Spring and autumn are the most pleasant seasons."},{"q":"Do you prefer cold or hot weather?","a":"I prefer mild weather, but if forced to choose, I'd go with cold weather. You can always put on more layers, but there's a limit in hot weather."},{"q":"Does the weather affect what you do?","a":"Definitely. On rainy days, I stay indoors reading or watching movies. On sunny days, I'm more likely to go outdoors for walks or meetups."},{"q":"Would you like to visit places with very different weather?","a":"Yes, I'd love to see the northern lights in Scandinavia or experience tropical weather in Southeast Asia. Different climates offer unique experiences."}]},{"topic":"Shopping","questions":[{"q":"Do you like shopping?","a":"Yes, I enjoy it when I have time to browse. It can be a relaxing and enjoyable experience, especially when I find something I really like."},{"q":"How often do you go shopping?","a":"About once or twice a week for groceries. For clothing and other items, I mainly shop online whenever I find something appealing."},{"q":"Do you prefer shopping online or in stores?","a":"I prefer online shopping for convenience — comparing prices, reading reviews, and having items delivered to my doorstep without leaving home."},{"q":"What do you think about shopping with friends?","a":"It's a fun social activity. Having someone to share opinions with and help make decisions makes the experience more enjoyable."}]},{"topic":"Birthdays","questions":[{"q":"What do you usually do on your birthday?","a":"I celebrate with a bunch of friends — a dinner party, cutting a cake, and enjoying the evening together."},{"q":"What did you do on your birthday as a child?","a":"My parents would throw a small party with my classmates. We'd play games, eat cake, and have a wonderful time together."},{"q":"Do people in your country celebrate birthdays?","a":"Yes, celebrations are common. People usually celebrate with family dinners, cakes, and gatherings. Some also follow traditional customs like eating longevity noodles."},{"q":"Why do some people think birthdays are important?","a":"They mark another year of life and provide an opportunity to reflect, set new goals, and bring people together to celebrate."}]},{"topic":"Challenges","questions":[{"q":"What subject is the most challenging at school?","a":"I find mathematics the most challenging. It requires a lot of logical thinking and practice to master complex concepts and equations."},{"q":"Do you like to challenge yourself?","a":"Yes, taking on new challenges helps me grow. It pushes me out of my comfort zone and keeps life interesting."},{"q":"What challenges have you faced recently?","a":"Balancing work and studies. It requires careful time management and prioritization to ensure both areas receive adequate attention."},{"q":"Is it important for children to face challenges?","a":"Yes, age-appropriate challenges help them develop problem-solving skills, resilience, and a growth mindset."}]},{"topic":"Plants","questions":[{"q":"Do you keep plants at home?","a":"Yes, I have potted plants in my living room and herbs on my kitchen windowsill. They add life and freshness to the space."},{"q":"What kind of plants do you like?","a":"I like low-maintenance plants like succulents and pothos. They're easy to care for and add a nice touch of green to any room."},{"q":"Have you ever grown any plants?","a":"Yes, I've grown herbs like basil and mint. It's very satisfying to use fresh herbs from your own garden when cooking."},{"q":"Is it important to learn about plants?","a":"Yes, plants play a crucial role in our ecosystem. They provide oxygen, food, and contribute to environmental balance."}]},{"topic":"Internet","questions":[{"q":"How often do you use the internet?","a":"Practically every day, for both work and personal purposes. It has become an essential part of my daily life."},{"q":"What do you use the internet for?","a":"Work communication, online shopping, streaming music and videos, and staying connected with friends through social media."},{"q":"Has the internet changed people's lives?","a":"Absolutely. It has revolutionized communication, work, shopping, and information access. The world is more connected than ever."},{"q":"What would you do without the internet for a week?","a":"I'd probably read more physical books, spend more time outdoors, and have more face-to-face conversations with people around me."}]},{"topic":"Exciting Activities","questions":[{"q":"Have you ever done anything exciting?","a":"Yes, I went bungee jumping last year in Macau. It was absolutely thrilling and gave me an incredible adrenaline rush."},{"q":"What do you think is an exciting activity?","a":"Skydiving, scuba diving, and rock climbing. They push your boundaries and give you a tremendous sense of accomplishment."},{"q":"Would you like to try some exciting activities?","a":"Definitely! I'd love to try scuba diving someday. Exploring the underwater world and seeing marine life up close sounds amazing."},{"q":"Why do some people enjoy exciting activities?","a":"They provide a break from routine and trigger adrenaline release, creating feelings of excitement and euphoria that are addictive."}]},{"topic":"Holidays","questions":[{"q":"What is your favorite holiday?","a":"Chinese New Year. The whole family gets together, enjoys delicious food, and celebrates the start of a new year with fireworks and red envelopes."},{"q":"What do you usually do during holidays?","a":"I travel with family or friends, try local cuisine, and explore new places. I also enjoy simply relaxing at home and catching up on reading."},{"q":"Do you think holidays are important?","a":"Absolutely. They provide a much-needed break, allow people to recharge, spend time with loved ones, and create lasting memories."},{"q":"Do you prefer staying home or traveling during holidays?","a":"For short breaks, I stay home to rest. For longer holidays, I love traveling and exploring new destinations."}]},{"topic":"Mobile Phone","questions":[{"q":"How often do you use your mobile phone?","a":"Constantly throughout the day — for communication, work, social media, navigation, and entertainment. It's become indispensable."},{"q":"What do you use your mobile phone for?","a":"Messaging, calls, emails, social media, photos, online banking, and various productivity apps for work."},{"q":"Do people spend too much time on their phones?","a":"Yes, especially on social media. It can affect real-world social interactions and mental health if not managed properly."},{"q":"At what age should children have a mobile phone?","a":"Around 12 or 13 for a basic phone for safety purposes. Smartphones with full internet access should come later, around 15 or 16."}]},{"topic":"Doing Sport","questions":[{"q":"What sport do you like?","a":"I'm a huge fan of basketball. I play with friends at least twice a week. It's a great way to stay fit and have fun simultaneously."},{"q":"Is it important for children to do sport?","a":"Absolutely. Sports help children develop physically, learn teamwork, build discipline, and boost self-confidence."},{"q":"What sports are popular in your country?","a":"Basketball, badminton, and table tennis are extremely popular. Football is also gaining popularity among younger generations."},{"q":"Do you prefer team sports or individual sports?","a":"Team sports, because they involve collaboration and social interaction. Playing with a team creates camaraderie and makes it more enjoyable."}]},{"topic":"Pets and Animals","questions":[{"q":"Do you have any pets?","a":"Not currently, but I grew up with a golden retriever. He was a handful but very affectionate. I miss having a pet around."},{"q":"What is your favorite animal?","a":"Dolphins. I'm fascinated by their intelligence, playful nature, and the way they communicate through sounds."},{"q":"Do you think pets are important to people?","a":"Absolutely. Pets provide companionship, reduce stress, and improve physical health. For many people, pets are like family."},{"q":"Would you like to keep a pet in the future?","a":"Yes, I'd love a cat someday. They're relatively low-maintenance and their calm, independent nature appeals to me."}]}];
 function updateClock() {
   const now = new Date();
   const hh = String(now.getHours()).padStart(2, '0');
@@ -670,7 +464,6 @@ function updateClock() {
   document.getElementById('clock-date').textContent = `${y}年${m}月${d}日 星期${w}`;
 }
 
-// ===== 天气模块 =====
 const WEATHER_EMOJIS = {
   'Sunny': '☀️', 'Clear': '🌙', 'Partly cloudy': '⛅',
   'Cloudy': '☁️', 'Overcast': '☁️', 'Mist': '🌫',
@@ -700,40 +493,29 @@ function fetchWeather() {
     });
 }
 
-// ===== 雅思模块 =====
-function getDailyIndex() {
+function getDailyIndex(len) {
   const dateStr = new Date().toDateString();
   let hash = 0;
   for (let i = 0; i < dateStr.length; i++) {
     hash = ((hash << 5) - hash) + dateStr.charCodeAt(i);
     hash |= 0;
   }
-  return Math.abs(hash) % IELTS_DIALOGUES.length;
+  return Math.abs(hash) % len;
 }
 
 function renderIelts() {
-  const item = IELTS_DIALOGUES[getDailyIndex()];
-  document.getElementById('ielts-topic').textContent = `Topic: ${item.topic}`;
-
-  const dlgEl = document.getElementById('ielts-dialogue');
-  dlgEl.innerHTML = '';
-  item.dialogue.forEach(line => {
-    const div = document.createElement('div');
-    div.className = 'ielts-line';
-    const cls = line.speaker === 'A' ? 'speaker-a' : 'speaker-b';
-    div.innerHTML = `<span class="${cls}">${line.speaker}:</span> ${line.text}`;
-    dlgEl.appendChild(div);
-  });
-
-  const vocabEl = document.getElementById('ielts-vocab');
-  vocabEl.innerHTML = item.vocabulary
-    .map(v => `<b>${v.word}</b> — ${v.meaning}`)
-    .join(' &nbsp;|&nbsp; ');
+  if (IELTS_DATA.length) renderIeltsAt(getDailyIndex(IELTS_DATA.length));
 }
 
-// ===== 音乐模块 =====
+function loadIeltsData() {
+  currentIeltsIndex = getDailyIndex(IELTS_DATA.length);
+  renderIeltsAt(currentIeltsIndex);
+}
+
 let currentStation = 0;
 let isPlaying = false;
+let stationLoaded = false;
+let retryCount = 0;
 const audio = document.getElementById('audio-player');
 const btnPlay = document.getElementById('btn-play');
 const btnPrev = document.getElementById('btn-prev');
@@ -746,12 +528,21 @@ function loadStation(index) {
   const station = STATIONS[currentStation];
   stationLabel.textContent = station.name;
   audio.src = station.url;
+  stationLoaded = true;
   if (isPlaying) {
-    audio.play().catch(() => tryNextStation());
+    audio.play().then(() => { retryCount = 0; }).catch(() => tryNextStation());
   }
 }
 
 function tryNextStation() {
+  retryCount++;
+  if (retryCount >= STATIONS.length) {
+    stationLabel.textContent = '所有电台不可用';
+    isPlaying = false;
+    btnPlay.textContent = '▶';
+    retryCount = 0;
+    return;
+  }
   loadStation(currentStation + 1);
 }
 
@@ -761,8 +552,8 @@ function togglePlay() {
     isPlaying = false;
     btnPlay.textContent = '▶';
   } else {
-    if (!audio.src || audio.src === location.href) loadStation(0);
-    audio.play().catch(() => tryNextStation());
+    if (!stationLoaded) loadStation(0);
+    audio.play().then(() => { retryCount = 0; }).catch(() => tryNextStation());
     isPlaying = true;
     btnPlay.textContent = '⏸';
   }
@@ -783,21 +574,17 @@ volumeSlider.addEventListener('input', (e) => {
 audio.volume = 0.7;
 stationLabel.textContent = STATIONS[0].name;
 
-// ===== 新闻模块 =====
 function fetchNews() {
-  fetch('https://api.jirengu.com/getHotNews?channel=头条新闻')
+  fetch('https://api.codelife.cc/api/top/list?lang=cn&id=KqndgxeLl9')
     .then(res => res.json())
     .then(data => {
       const ul = document.getElementById('news-list');
       ul.innerHTML = '';
-      (data.result || []).slice(0, 6).forEach(item => {
+      (data.data || []).slice(0, 8).forEach(item => {
         const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = item.url;
-        a.target = '_blank';
-        a.rel = 'noopener';
-        a.textContent = item.title;
-        li.appendChild(a);
+        const span = document.createElement('span');
+        span.textContent = item.title;
+        li.appendChild(span);
         ul.appendChild(li);
       });
       if (!ul.children.length) {
@@ -809,14 +596,176 @@ function fetchNews() {
     });
 }
 
-// ===== 初始化 =====
+let currentIeltsIndex = 0;
+
+function refreshIelts() {
+  if (!IELTS_DATA.length) return;
+  let newIndex;
+  do {
+    newIndex = Math.floor(Math.random() * IELTS_DATA.length);
+  } while (newIndex === currentIeltsIndex && IELTS_DATA.length > 1);
+  currentIeltsIndex = newIndex;
+  stopSpeaking();
+  renderIeltsAt(currentIeltsIndex);
+}
+
+function renderIeltsAt(index) {
+  const item = IELTS_DATA[index];
+  if (!item) return;
+  document.getElementById('ielts-topic').textContent = item.topic;
+
+  const dlgEl = document.getElementById('ielts-dialogue');
+  dlgEl.innerHTML = '';
+  item.questions.forEach((qa, i) => {
+    const block = document.createElement('div');
+    block.className = 'ielts-qa';
+    const btn = document.createElement('button');
+    btn.className = 'ielts-qa-play';
+    btn.setAttribute('aria-label', '朗读此题');
+    btn.innerHTML = QA_PLAY_SVG;
+    btn.addEventListener('click', () => speakSingleQA(qa, btn));
+    const qDiv = document.createElement('div');
+    qDiv.className = 'ielts-q';
+    qDiv.textContent = qa.q;
+    const aDiv = document.createElement('div');
+    aDiv.className = 'ielts-a';
+    aDiv.textContent = qa.a;
+    block.appendChild(btn);
+    block.appendChild(qDiv);
+    block.appendChild(aDiv);
+    dlgEl.appendChild(block);
+  });
+}
+
+let isSpeaking = false;
+const btnSpeak = document.getElementById('btn-ielts-speak');
+const btnRefresh = document.getElementById('btn-ielts-refresh');
+
+const PLAY_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>';
+const STOP_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>';
+const QA_PLAY_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>';
+const QA_STOP_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>';
+
+let activeSingleBtn = null;
+
+function speakSingleQA(qa, btn) {
+  const synth = window.speechSynthesis;
+  if (activeSingleBtn === btn && isSpeaking) {
+    stopSpeaking();
+    return;
+  }
+  stopSpeaking();
+  isSpeaking = true;
+  activeSingleBtn = btn;
+  btn.classList.add('speaking');
+  btn.innerHTML = QA_STOP_SVG;
+
+  const parts = [qa.q, qa.a];
+  let i = 0;
+
+  function next() {
+    if (i >= parts.length || !isSpeaking) { stopSpeaking(); return; }
+    const utt = new SpeechSynthesisUtterance(parts[i]);
+    utt.lang = 'en-US';
+    utt.rate = 0.85;
+    utt.pitch = 1.05;
+    const voices = synth.getVoices();
+    const preferred = voices.find(v => v.name.includes('Samantha'))
+      || voices.find(v => v.name.includes('Karen'))
+      || voices.find(v => v.name.includes('Daniel'))
+      || voices.find(v => v.lang.startsWith('en') && v.localService);
+    if (preferred) utt.voice = preferred;
+    utt.onend = () => { i++; setTimeout(next, 500); };
+    utt.onerror = () => stopSpeaking();
+    synth.speak(utt);
+  }
+  next();
+}
+
+function speakDialogue() {
+  if (isSpeaking) {
+    stopSpeaking();
+    return;
+  }
+  const item = IELTS_DATA[currentIeltsIndex];
+  if (!item) return;
+  const synth = window.speechSynthesis;
+  synth.cancel();
+  isSpeaking = true;
+  btnSpeak.classList.add('speaking');
+  btnSpeak.innerHTML = STOP_SVG;
+
+  const parts = [];
+  item.questions.forEach(qa => {
+    parts.push(qa.q);
+    parts.push(qa.a);
+  });
+  let i = 0;
+
+  function speakNext() {
+    if (i >= parts.length || !isSpeaking) {
+      stopSpeaking();
+      return;
+    }
+    const utt = new SpeechSynthesisUtterance(parts[i]);
+    utt.lang = 'en-US';
+    utt.rate = 0.85;
+    utt.pitch = 1.05;
+    const voices = synth.getVoices();
+    const preferred = voices.find(v => v.name.includes('Samantha'))
+      || voices.find(v => v.name.includes('Karen'))
+      || voices.find(v => v.name.includes('Daniel'))
+      || voices.find(v => v.lang.startsWith('en') && v.localService);
+    if (preferred) utt.voice = preferred;
+    utt.onend = () => {
+      i++;
+      setTimeout(speakNext, 600);
+    };
+    utt.onerror = () => stopSpeaking();
+    synth.speak(utt);
+  }
+  speakNext();
+}
+
+function stopSpeaking() {
+  window.speechSynthesis.cancel();
+  isSpeaking = false;
+  btnSpeak.classList.remove('speaking');
+  btnSpeak.innerHTML = PLAY_SVG;
+  if (activeSingleBtn) {
+    activeSingleBtn.classList.remove('speaking');
+    activeSingleBtn.innerHTML = QA_PLAY_SVG;
+    activeSingleBtn = null;
+  }
+}
+
+btnSpeak.addEventListener('click', speakDialogue);
+btnRefresh.addEventListener('click', refreshIelts);
+
+function detectCity() {
+  fetch('https://wttr.in/?format=%l')
+    .then(r => r.text())
+    .then(loc => {
+      const city = loc.trim();
+      if (city && city.length < 30 && !city.includes('<')) {
+        CITY = city;
+        fetchWeather();
+      }
+    })
+    .catch(() => {});
+}
+
 function init() {
   updateClock();
-  fetchWeather();
-  renderIelts();
-  fetchNews();
+  const msToNextMinute = (60 - new Date().getSeconds()) * 1000;
+  setTimeout(() => {
+    updateClock();
+    setInterval(updateClock, 60000);
+  }, msToNextMinute);
 
-  setInterval(updateClock, 60000);
+  fetchWeather();
+  loadIeltsData();
+  fetchNews();
   setInterval(fetchWeather, 10 * 60 * 1000);
   setInterval(fetchNews, 10 * 60 * 1000);
 }
