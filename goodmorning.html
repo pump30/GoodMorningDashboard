@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>浴室信息看板</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #1a1a2e;
+      --card-start: #16213e;
+      --card-end: #0f3460;
+      --text-primary: #ffffff;
+      --text-secondary: rgba(255,255,255,0.7);
+      --accent-blue: #3a77f6;
+      --ielts-a: #74b9ff;
+      --ielts-b: #a29bfe;
+      --ielts-keyword: #ffeaa7;
+      --card-radius: 16px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Roboto', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .clock-overlay {
+      position: absolute;
+      top: 24px;
+      left: 28px;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .clock-time {
+      font-size: 1.4em;
+      font-weight: 300;
+      opacity: 0.85;
+    }
+    .clock-date {
+      font-size: 0.75em;
+      color: var(--text-secondary);
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 12px;
+      padding: 16px;
+      width: 100%;
+      height: 100%;
+    }
+
+    .card {
+      background: linear-gradient(135deg, var(--card-start), var(--card-end));
+      border-radius: var(--card-radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .card-title {
+      font-size: 0.85em;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+    /* 天气卡片 */
+    .weather-body { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .weather-main { display: flex; justify-content: space-between; align-items: center; }
+    .weather-temp { font-size: 3em; font-weight: 300; }
+    .weather-icon { font-size: 2.5em; }
+    .weather-desc { font-size: 1em; color: var(--text-secondary); margin-top: 4px; }
+    .weather-details { display: flex; gap: 8px; margin-top: auto; }
+    .weather-tag {
+      background: rgba(255,255,255,0.08);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.8em;
+      color: var(--text-secondary);
+    }
+    .weather-update { font-size: 0.7em; color: rgba(255,255,255,0.4); margin-top: 8px; }
+
+    /* 雅思卡片 */
+    .ielts-body { flex: 1; display: flex; flex-direction: column; }
+    .ielts-topic { font-size: 0.8em; color: var(--accent-blue); margin-bottom: 12px; font-weight: 500; }
+    .ielts-dialogue { flex: 1; overflow-y: auto; }
+    .ielts-line { margin-bottom: 10px; font-size: 1.05em; line-height: 1.5; }
+    .ielts-line .speaker-a { color: var(--ielts-a); font-weight: 500; }
+    .ielts-line .speaker-b { color: var(--ielts-b); font-weight: 500; }
+    .ielts-vocab {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      font-size: 0.85em;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+    .ielts-vocab b { color: var(--ielts-keyword); font-weight: 500; }
+
+    /* 音乐卡片 */
+    .music-body { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .music-station { font-size: 1em; text-align: center; color: var(--text-secondary); }
+    .music-controls { display: flex; justify-content: center; align-items: center; gap: 20px; }
+    .music-btn {
+      background: rgba(255,255,255,0.08);
+      border: none;
+      color: var(--text-primary);
+      font-size: 1.4em;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+    .music-btn:hover, .music-btn:active { background: rgba(255,255,255,0.15); }
+    .music-btn.play-btn { font-size: 1.6em; width: 60px; height: 60px; background: var(--accent-blue); }
+    .music-btn.play-btn:hover, .music-btn.play-btn:active { background: #5a93ff; }
+    .music-volume { display: flex; align-items: center; gap: 8px; }
+    .music-volume input[type="range"] {
+      flex: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 4px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 2px;
+      outline: none;
+    }
+    .music-volume input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      background: var(--accent-blue);
+      border-radius: 50%;
+      cursor: pointer;
+    }
+    .music-volume-icon { font-size: 0.9em; color: var(--text-secondary); }
+
+    /* 新闻卡片 */
+    .news-body { flex: 1; overflow-y: auto; }
+    .news-list { list-style: none; }
+    .news-list li { margin-bottom: 12px; }
+    .news-list a {
+      text-decoration: none;
+      color: var(--text-secondary);
+      font-size: 1.05em;
+      line-height: 1.5;
+      transition: color 0.2s;
+      display: block;
+    }
+    .news-list a::before { content: '· '; color: var(--accent-blue); }
+    .news-list a:hover, .news-list a:active { color: var(--text-primary); }
+    .news-error { color: var(--text-secondary); font-size: 0.95em; }
+  </style>
+</head>
+<body>
+  <div class="clock-overlay">
+    <div class="clock-time" id="clock-time">--:--</div>
+    <div class="clock-date" id="clock-date">----年--月--日 星期-</div>
+  </div>
+
+  <div class="dashboard-grid">
+    <div class="card" id="weather-card" style="padding-top:60px;">
+      <div class="card-title">☁️ 天气</div>
+      <div class="weather-body">
+        <div>
+          <div class="weather-main">
+            <span class="weather-temp" id="w-temp">--°</span>
+            <span class="weather-icon" id="w-icon">🌤</span>
+          </div>
+          <div class="weather-desc" id="w-desc">加载中…</div>
+        </div>
+        <div>
+          <div class="weather-details">
+            <span class="weather-tag" id="w-humidity">湿度 --%</span>
+            <span class="weather-tag" id="w-wind">风速 --km/h</span>
+          </div>
+          <div class="weather-update" id="w-update"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card" id="ielts-card">
+      <div class="card-title">📖 雅思每日对话</div>
+      <div class="ielts-body">
+        <div class="ielts-topic" id="ielts-topic"></div>
+        <div class="ielts-dialogue" id="ielts-dialogue"></div>
+        <div class="ielts-vocab" id="ielts-vocab"></div>
+      </div>
+    </div>
+    <div class="card" id="music-card">
+      <div class="card-title">🎵 音乐</div>
+      <div class="music-body">
+        <div class="music-station" id="music-station">选择电台</div>
+        <div class="music-controls">
+          <button class="music-btn" id="btn-prev" aria-label="上一台">⏮</button>
+          <button class="music-btn play-btn" id="btn-play" aria-label="播放">▶</button>
+          <button class="music-btn" id="btn-next" aria-label="下一台">⏭</button>
+        </div>
+        <div class="music-volume">
+          <span class="music-volume-icon">🔈</span>
+          <input type="range" id="volume-slider" min="0" max="100" value="70">
+          <span class="music-volume-icon">🔊</span>
+        </div>
+      </div>
+      <audio id="audio-player" preload="none"></audio>
+    </div>
+    <div class="card" id="news-card">
+      <div class="card-title">📰 今日要闻</div>
+      <div class="news-body">
+        <ul class="news-list" id="news-list">
+          <li class="news-error">加载中…</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+<script>
+// ===== 配置 =====
+const CITY = '北京';
+const STATIONS = [
+  { name: '轻音乐电台', url: 'https://lhttp.qingting.fm/live/339/64k.mp3' },
+  { name: '古典音乐', url: 'https://lhttp.qingting.fm/live/4915/64k.mp3' },
+  { name: 'Jazz FM', url: 'https://stream.jazzfm.co.uk/JazzFM' },
+  { name: 'Lo-fi Hip Hop', url: 'https://streams.fluxfm.de/Chillhop/mp3-128/streams.fluxfm.de/' },
+];
+const WEEKDAYS = ['日','一','二','三','四','五','六'];
+
+// ===== 雅思对话数据 =====
+const IELTS_DIALOGUES = [
+  {
+    topic: "Weekend & Leisure",
+    dialogue: [
+      { speaker: "A", text: "What do you usually do on weekends?" },
+      { speaker: "B", text: "I tend to catch up on sleep and go hiking if the weather's nice." },
+      { speaker: "A", text: "That sounds relaxing. Do you prefer being outdoors?" },
+      { speaker: "B", text: "Absolutely. I find it refreshing to get some fresh air after a long week." }
+    ],
+    vocabulary: [
+      { word: "tend to", meaning: "倾向于" },
+      { word: "catch up on", meaning: "补上，弥补" },
+      { word: "refreshing", meaning: "令人神清气爽的" }
+    ]
+  },
+  {
+    topic: "Travel & Holidays",
+    dialogue: [
+      { speaker: "A", text: "Have you travelled anywhere interesting recently?" },
+      { speaker: "B", text: "I went on a road trip to Yunnan last month. The scenery was breathtaking." },
+      { speaker: "A", text: "How do you usually plan your trips?" },
+      { speaker: "B", text: "I'm quite spontaneous — I just book the flights and figure out the rest on the go." }
+    ],
+    vocabulary: [
+      { word: "breathtaking", meaning: "令人叹为观止的" },
+      { word: "spontaneous", meaning: "随性的，即兴的" },
+      { word: "on the go", meaning: "在途中，忙碌中" }
+    ]
+  },
+  {
+    topic: "Food & Cooking",
+    dialogue: [
+      { speaker: "A", text: "Do you enjoy cooking at home?" },
+      { speaker: "B", text: "I do, actually. I picked it up during the lockdown and now I'm quite into it." },
+      { speaker: "A", text: "What kind of food do you usually make?" },
+      { speaker: "B", text: "Mostly stir-fries and soups — nothing too fancy, but it's nutritious." }
+    ],
+    vocabulary: [
+      { word: "pick up", meaning: "学会，开始（新技能）" },
+      { word: "be into", meaning: "对…感兴趣" },
+      { word: "nutritious", meaning: "有营养的" }
+    ]
+  },
+  {
+    topic: "Sports & Fitness",
+    dialogue: [
+      { speaker: "A", text: "Do you follow any sports?" },
+      { speaker: "B", text: "I'm a huge basketball fan. I also try to hit the gym three times a week." },
+      { speaker: "A", text: "What motivates you to stay active?" },
+      { speaker: "B", text: "It's mainly about stress relief. Exercise really helps me clear my head." }
+    ],
+    vocabulary: [
+      { word: "hit the gym", meaning: "去健身房" },
+      { word: "stress relief", meaning: "缓解压力" },
+      { word: "clear one's head", meaning: "让头脑清醒" }
+    ]
+  },
+  {
+    topic: "Weather & Seasons",
+    dialogue: [
+      { speaker: "A", text: "What's your favourite season?" },
+      { speaker: "B", text: "I'd say autumn. The temperature is mild and the foliage is stunning." },
+      { speaker: "A", text: "Do you think the weather affects your mood?" },
+      { speaker: "B", text: "Definitely. Gloomy days make me feel sluggish, while sunny weather lifts my spirits." }
+    ],
+    vocabulary: [
+      { word: "mild", meaning: "温和的" },
+      { word: "foliage", meaning: "树叶（总称）" },
+      { word: "sluggish", meaning: "无精打采的" }
+    ]
+  },
+  {
+    topic: "Work & Career",
+    dialogue: [
+      { speaker: "A", text: "What do you do for a living?" },
+      { speaker: "B", text: "I work in software development. It's demanding but rewarding." },
+      { speaker: "A", text: "Would you like to change your career in the future?" },
+      { speaker: "B", text: "I've been toying with the idea of going freelance for more flexibility." }
+    ],
+    vocabulary: [
+      { word: "demanding", meaning: "要求高的" },
+      { word: "rewarding", meaning: "有回报的" },
+      { word: "toy with the idea", meaning: "考虑（某个想法）" }
+    ]
+  },
+  {
+    topic: "Hobbies & Interests",
+    dialogue: [
+      { speaker: "A", text: "What do you like to do in your spare time?" },
+      { speaker: "B", text: "I've recently taken up watercolour painting. It's very therapeutic." },
+      { speaker: "A", text: "How did you get started?" },
+      { speaker: "B", text: "A friend dragged me to a workshop, and I've been hooked ever since." }
+    ],
+    vocabulary: [
+      { word: "take up", meaning: "开始从事" },
+      { word: "therapeutic", meaning: "有治愈效果的" },
+      { word: "hooked", meaning: "着迷的" }
+    ]
+  },
+  {
+    topic: "Music & Entertainment",
+    dialogue: [
+      { speaker: "A", text: "What kind of music are you into?" },
+      { speaker: "B", text: "I listen to a bit of everything, but I have a soft spot for jazz." },
+      { speaker: "A", text: "Do you play any instruments?" },
+      { speaker: "B", text: "I dabble in guitar. I'm self-taught, so I'm not very polished." }
+    ],
+    vocabulary: [
+      { word: "have a soft spot for", meaning: "对…情有独钟" },
+      { word: "dabble in", meaning: "涉猎，浅尝" },
+      { word: "self-taught", meaning: "自学的" }
+    ]
+  },
+  {
+    topic: "Reading & Books",
+    dialogue: [
+      { speaker: "A", text: "Do you read much?" },
+      { speaker: "B", text: "I try to read at least one book a month. I'm into non-fiction at the moment." },
+      { speaker: "A", text: "Any recommendations?" },
+      { speaker: "B", text: "Sapiens by Yuval Harari is a must-read. It gives you a whole new perspective." }
+    ],
+    vocabulary: [
+      { word: "non-fiction", meaning: "非虚构类" },
+      { word: "must-read", meaning: "必读之作" },
+      { word: "perspective", meaning: "视角，观点" }
+    ]
+  },
+  {
+    topic: "City & Hometown",
+    dialogue: [
+      { speaker: "A", text: "Where are you from originally?" },
+      { speaker: "B", text: "I grew up in a small coastal town. It's quite laid-back compared to the city." },
+      { speaker: "A", text: "Do you miss it?" },
+      { speaker: "B", text: "Occasionally. I miss the pace of life, but I appreciate the opportunities here." }
+    ],
+    vocabulary: [
+      { word: "laid-back", meaning: "悠闲的" },
+      { word: "pace of life", meaning: "生活节奏" },
+      { word: "occasionally", meaning: "偶尔" }
+    ]
+  },
+  {
+    topic: "Technology & Gadgets",
+    dialogue: [
+      { speaker: "A", text: "Are you into gadgets and tech?" },
+      { speaker: "B", text: "I'm a bit of a tech geek. I always keep an eye on the latest releases." },
+      { speaker: "A", text: "What's the most useful gadget you own?" },
+      { speaker: "B", text: "Probably my noise-cancelling headphones. They're a lifesaver on public transport." }
+    ],
+    vocabulary: [
+      { word: "keep an eye on", meaning: "关注" },
+      { word: "lifesaver", meaning: "救星，非常有用的东西" },
+      { word: "noise-cancelling", meaning: "降噪的" }
+    ]
+  },
+  {
+    topic: "Shopping & Fashion",
+    dialogue: [
+      { speaker: "A", text: "Do you enjoy shopping?" },
+      { speaker: "B", text: "Not particularly. I prefer shopping online — it saves a lot of hassle." },
+      { speaker: "A", text: "Do you follow fashion trends?" },
+      { speaker: "B", text: "Not really. I go for comfort over style. My wardrobe is mostly basics." }
+    ],
+    vocabulary: [
+      { word: "hassle", meaning: "麻烦" },
+      { word: "go for", meaning: "选择，偏好" },
+      { word: "wardrobe", meaning: "衣柜；全部衣物" }
+    ]
+  },
+  {
+    topic: "Environment & Nature",
+    dialogue: [
+      { speaker: "A", text: "Are you concerned about environmental issues?" },
+      { speaker: "B", text: "Very much so. I try to cut down on single-use plastics where I can." },
+      { speaker: "A", text: "What else do you do to help?" },
+      { speaker: "B", text: "I take public transport and buy second-hand when possible. Every little helps." }
+    ],
+    vocabulary: [
+      { word: "cut down on", meaning: "减少" },
+      { word: "single-use", meaning: "一次性的" },
+      { word: "every little helps", meaning: "积少成多" }
+    ]
+  },
+  {
+    topic: "Education & Learning",
+    dialogue: [
+      { speaker: "A", text: "Are you studying anything at the moment?" },
+      { speaker: "B", text: "I'm preparing for IELTS, actually. It's quite a steep learning curve." },
+      { speaker: "A", text: "What part do you find most challenging?" },
+      { speaker: "B", text: "Speaking, hands down. Thinking on your feet in a foreign language is tough." }
+    ],
+    vocabulary: [
+      { word: "steep learning curve", meaning: "学习难度大" },
+      { word: "hands down", meaning: "毫无疑问地" },
+      { word: "think on one's feet", meaning: "随机应变" }
+    ]
+  },
+  {
+    topic: "Sleep & Daily Routine",
+    dialogue: [
+      { speaker: "A", text: "Are you a morning person or a night owl?" },
+      { speaker: "B", text: "Definitely a night owl. I do my best work after midnight." },
+      { speaker: "A", text: "Does that affect your daily routine?" },
+      { speaker: "B", text: "It does. I struggle to get up early, so I've shifted my schedule accordingly." }
+    ],
+    vocabulary: [
+      { word: "night owl", meaning: "夜猫子" },
+      { word: "struggle to", meaning: "费力做…" },
+      { word: "accordingly", meaning: "相应地" }
+    ]
+  },
+  {
+    topic: "Friends & Social Life",
+    dialogue: [
+      { speaker: "A", text: "How often do you meet up with friends?" },
+      { speaker: "B", text: "About once a week. We usually grab dinner or go to a café." },
+      { speaker: "A", text: "Do you prefer one-on-one meetups or group hangouts?" },
+      { speaker: "B", text: "One-on-one, definitely. You can have deeper conversations that way." }
+    ],
+    vocabulary: [
+      { word: "meet up with", meaning: "和…见面" },
+      { word: "grab dinner", meaning: "（随便）吃个饭" },
+      { word: "hangout", meaning: "聚会" }
+    ]
+  },
+  {
+    topic: "Movies & TV Shows",
+    dialogue: [
+      { speaker: "A", text: "Have you watched anything good lately?" },
+      { speaker: "B", text: "I've been binge-watching a Korean drama. It's incredibly addictive." },
+      { speaker: "A", text: "Do you prefer watching at home or going to the cinema?" },
+      { speaker: "B", text: "At home, mostly. I like being able to pause and snack whenever I want." }
+    ],
+    vocabulary: [
+      { word: "binge-watch", meaning: "刷剧" },
+      { word: "addictive", meaning: "令人上瘾的" },
+      { word: "snack", meaning: "吃零食" }
+    ]
+  },
+  {
+    topic: "Pets & Animals",
+    dialogue: [
+      { speaker: "A", text: "Do you have any pets?" },
+      { speaker: "B", text: "I have a golden retriever. He's a handful but very affectionate." },
+      { speaker: "A", text: "Would you consider getting another pet?" },
+      { speaker: "B", text: "Maybe a cat someday. They're more low-maintenance than dogs." }
+    ],
+    vocabulary: [
+      { word: "a handful", meaning: "难管的" },
+      { word: "affectionate", meaning: "充满感情的" },
+      { word: "low-maintenance", meaning: "不需要太多打理的" }
+    ]
+  },
+  {
+    topic: "Health & Wellbeing",
+    dialogue: [
+      { speaker: "A", text: "What do you do to stay healthy?" },
+      { speaker: "B", text: "I try to eat balanced meals and squeeze in some exercise every day." },
+      { speaker: "A", text: "Do you think people pay enough attention to their health?" },
+      { speaker: "B", text: "Not really. Most people take their health for granted until something goes wrong." }
+    ],
+    vocabulary: [
+      { word: "balanced meals", meaning: "均衡膳食" },
+      { word: "squeeze in", meaning: "挤出时间做" },
+      { word: "take for granted", meaning: "认为理所当然" }
+    ]
+  },
+  {
+    topic: "Transport & Commuting",
+    dialogue: [
+      { speaker: "A", text: "How do you get to work every day?" },
+      { speaker: "B", text: "I take the subway. It's packed during rush hour, but it beats driving." },
+      { speaker: "A", text: "Would you consider cycling?" },
+      { speaker: "B", text: "I would, but the traffic here is a nightmare. It doesn't feel safe." }
+    ],
+    vocabulary: [
+      { word: "packed", meaning: "拥挤的" },
+      { word: "rush hour", meaning: "高峰时段" },
+      { word: "a nightmare", meaning: "噩梦般的（情况）" }
+    ]
+  },
+  {
+    topic: "Neighbours & Community",
+    dialogue: [
+      { speaker: "A", text: "Do you get along well with your neighbours?" },
+      { speaker: "B", text: "We're on good terms. We look out for each other, which is reassuring." },
+      { speaker: "A", text: "Is community spirit important to you?" },
+      { speaker: "B", text: "Very. It makes a big difference to feel a sense of belonging where you live." }
+    ],
+    vocabulary: [
+      { word: "on good terms", meaning: "关系好" },
+      { word: "look out for", meaning: "照看，关照" },
+      { word: "sense of belonging", meaning: "归属感" }
+    ]
+  },
+  {
+    topic: "Photography & Art",
+    dialogue: [
+      { speaker: "A", text: "Do you take many photos?" },
+      { speaker: "B", text: "All the time. I'm a bit obsessed with capturing everyday moments." },
+      { speaker: "A", text: "Do you prefer phone photography or proper cameras?" },
+      { speaker: "B", text: "Phone, honestly. The convenience outweighs the quality difference for casual shots." }
+    ],
+    vocabulary: [
+      { word: "obsessed with", meaning: "痴迷于" },
+      { word: "outweigh", meaning: "超过，胜过" },
+      { word: "casual shots", meaning: "随手拍" }
+    ]
+  },
+  {
+    topic: "Gardens & Plants",
+    dialogue: [
+      { speaker: "A", text: "Do you have any plants at home?" },
+      { speaker: "B", text: "A few succulents on my windowsill. They're pretty low-maintenance." },
+      { speaker: "A", text: "Would you like to have a garden?" },
+      { speaker: "B", text: "I'd love one. There's something deeply satisfying about growing your own herbs." }
+    ],
+    vocabulary: [
+      { word: "succulent", meaning: "多肉植物" },
+      { word: "windowsill", meaning: "窗台" },
+      { word: "satisfying", meaning: "令人满足的" }
+    ]
+  },
+  {
+    topic: "Childhood Memories",
+    dialogue: [
+      { speaker: "A", text: "What's your fondest childhood memory?" },
+      { speaker: "B", text: "Spending summers at my grandparents' farm. It was absolute bliss." },
+      { speaker: "A", text: "Do you think childhood shapes who we become?" },
+      { speaker: "B", text: "Without a doubt. Those early experiences leave a lasting impression." }
+    ],
+    vocabulary: [
+      { word: "fondest", meaning: "最美好的" },
+      { word: "bliss", meaning: "极乐" },
+      { word: "lasting impression", meaning: "持久的印象" }
+    ]
+  },
+  {
+    topic: "Festivals & Celebrations",
+    dialogue: [
+      { speaker: "A", text: "What's your favourite festival?" },
+      { speaker: "B", text: "Spring Festival, without question. The whole family gets together — it's heartwarming." },
+      { speaker: "A", text: "Do you think traditional festivals are losing their appeal?" },
+      { speaker: "B", text: "Somewhat. Young people are more drawn to trendy events, but the traditions still hold up." }
+    ],
+    vocabulary: [
+      { word: "heartwarming", meaning: "暖心的" },
+      { word: "losing appeal", meaning: "失去吸引力" },
+      { word: "hold up", meaning: "经受住考验" }
+    ]
+  },
+  {
+    topic: "Languages & Communication",
+    dialogue: [
+      { speaker: "A", text: "How many languages do you speak?" },
+      { speaker: "B", text: "Just Mandarin and English. I dabble in Japanese but I'm nowhere near fluent." },
+      { speaker: "A", text: "What's the hardest part of learning a new language?" },
+      { speaker: "B", text: "Staying consistent. It's easy to lose momentum if you don't practise daily." }
+    ],
+    vocabulary: [
+      { word: "nowhere near", meaning: "远远不到" },
+      { word: "fluent", meaning: "流利的" },
+      { word: "momentum", meaning: "势头，动力" }
+    ]
+  },
+  {
+    topic: "Gifts & Giving",
+    dialogue: [
+      { speaker: "A", text: "Do you enjoy giving gifts?" },
+      { speaker: "B", text: "I love it, though I find it tricky to pick the right thing sometimes." },
+      { speaker: "A", text: "What's the best gift you've ever received?" },
+      { speaker: "B", text: "A handwritten letter from a close friend. It meant the world to me." }
+    ],
+    vocabulary: [
+      { word: "tricky", meaning: "棘手的" },
+      { word: "handwritten", meaning: "手写的" },
+      { word: "mean the world to", meaning: "对…意义重大" }
+    ]
+  },
+  {
+    topic: "Public Spaces & Parks",
+    dialogue: [
+      { speaker: "A", text: "Do you often visit parks or public spaces?" },
+      { speaker: "B", text: "Quite often. There's a lovely park near my flat that I stroll through after work." },
+      { speaker: "A", text: "What do you think makes a good public space?" },
+      { speaker: "B", text: "Greenery, seating, and a sense of openness. It should feel like an escape from the city." }
+    ],
+    vocabulary: [
+      { word: "stroll", meaning: "散步" },
+      { word: "greenery", meaning: "绿化，绿植" },
+      { word: "openness", meaning: "开阔感" }
+    ]
+  },
+  {
+    topic: "Time Management",
+    dialogue: [
+      { speaker: "A", text: "How do you manage your time?" },
+      { speaker: "B", text: "I rely heavily on to-do lists. Without them, things slip through the cracks." },
+      { speaker: "A", text: "Do you ever procrastinate?" },
+      { speaker: "B", text: "All the time, unfortunately. I tend to put off tasks I find daunting." }
+    ],
+    vocabulary: [
+      { word: "slip through the cracks", meaning: "被遗漏" },
+      { word: "procrastinate", meaning: "拖延" },
+      { word: "daunting", meaning: "令人畏惧的" }
+    ]
+  },
+  {
+    topic: "Dreams & Ambitions",
+    dialogue: [
+      { speaker: "A", text: "Do you have any big dreams for the future?" },
+      { speaker: "B", text: "I'd love to run my own business one day. Something in the creative field." },
+      { speaker: "A", text: "What's stopping you?" },
+      { speaker: "B", text: "Mainly the financial risk. But I'm saving up and doing research on the side." }
+    ],
+    vocabulary: [
+      { word: "run a business", meaning: "经营生意" },
+      { word: "financial risk", meaning: "财务风险" },
+      { word: "on the side", meaning: "业余地" }
+    ]
+  }
+];
+
+// ===== 时钟模块 =====
+function updateClock() {
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+  document.getElementById('clock-time').textContent = `${hh}:${mm}`;
+  const y = now.getFullYear();
+  const m = now.getMonth() + 1;
+  const d = now.getDate();
+  const w = WEEKDAYS[now.getDay()];
+  document.getElementById('clock-date').textContent = `${y}年${m}月${d}日 星期${w}`;
+}
+
+// ===== 天气模块 =====
+const WEATHER_EMOJIS = {
+  'Sunny': '☀️', 'Clear': '🌙', 'Partly cloudy': '⛅',
+  'Cloudy': '☁️', 'Overcast': '☁️', 'Mist': '🌫',
+  'Fog': '🌫', 'Light rain': '🌦', 'Rain': '🌧',
+  'Heavy rain': '🌧', 'Thunderstorm': '⛈', 'Snow': '🌨',
+  'Light snow': '🌨', 'Sleet': '🌨',
+};
+
+function fetchWeather() {
+  fetch(`https://wttr.in/${encodeURIComponent(CITY)}?format=j1`)
+    .then(r => r.json())
+    .then(data => {
+      const c = data.current_condition[0];
+      const desc = c.weatherDesc[0].value;
+      document.getElementById('w-temp').textContent = `${c.temp_C}°`;
+      document.getElementById('w-icon').textContent = WEATHER_EMOJIS[desc] || '🌤';
+      document.getElementById('w-desc').textContent = `${CITY} · ${desc}`;
+      document.getElementById('w-humidity').textContent = `湿度 ${c.humidity}%`;
+      document.getElementById('w-wind').textContent = `风速 ${c.windspeedKmph}km/h`;
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('w-update').textContent = `最近刷新 ${hh}:${mm}`;
+    })
+    .catch(() => {
+      document.getElementById('w-desc').textContent = '天气加载失败';
+    });
+}
+
+// ===== 雅思模块 =====
+function getDailyIndex() {
+  const dateStr = new Date().toDateString();
+  let hash = 0;
+  for (let i = 0; i < dateStr.length; i++) {
+    hash = ((hash << 5) - hash) + dateStr.charCodeAt(i);
+    hash |= 0;
+  }
+  return Math.abs(hash) % IELTS_DIALOGUES.length;
+}
+
+function renderIelts() {
+  const item = IELTS_DIALOGUES[getDailyIndex()];
+  document.getElementById('ielts-topic').textContent = `Topic: ${item.topic}`;
+
+  const dlgEl = document.getElementById('ielts-dialogue');
+  dlgEl.innerHTML = '';
+  item.dialogue.forEach(line => {
+    const div = document.createElement('div');
+    div.className = 'ielts-line';
+    const cls = line.speaker === 'A' ? 'speaker-a' : 'speaker-b';
+    div.innerHTML = `<span class="${cls}">${line.speaker}:</span> ${line.text}`;
+    dlgEl.appendChild(div);
+  });
+
+  const vocabEl = document.getElementById('ielts-vocab');
+  vocabEl.innerHTML = item.vocabulary
+    .map(v => `<b>${v.word}</b> — ${v.meaning}`)
+    .join(' &nbsp;|&nbsp; ');
+}
+
+// ===== 音乐模块 =====
+let currentStation = 0;
+let isPlaying = false;
+const audio = document.getElementById('audio-player');
+const btnPlay = document.getElementById('btn-play');
+const btnPrev = document.getElementById('btn-prev');
+const btnNext = document.getElementById('btn-next');
+const volumeSlider = document.getElementById('volume-slider');
+const stationLabel = document.getElementById('music-station');
+
+function loadStation(index) {
+  currentStation = ((index % STATIONS.length) + STATIONS.length) % STATIONS.length;
+  const station = STATIONS[currentStation];
+  stationLabel.textContent = station.name;
+  audio.src = station.url;
+  if (isPlaying) {
+    audio.play().catch(() => tryNextStation());
+  }
+}
+
+function tryNextStation() {
+  loadStation(currentStation + 1);
+}
+
+function togglePlay() {
+  if (isPlaying) {
+    audio.pause();
+    isPlaying = false;
+    btnPlay.textContent = '▶';
+  } else {
+    if (!audio.src || audio.src === location.href) loadStation(0);
+    audio.play().catch(() => tryNextStation());
+    isPlaying = true;
+    btnPlay.textContent = '⏸';
+  }
+}
+
+audio.addEventListener('error', () => {
+  if (isPlaying) tryNextStation();
+});
+
+btnPlay.addEventListener('click', togglePlay);
+btnPrev.addEventListener('click', () => loadStation(currentStation - 1));
+btnNext.addEventListener('click', () => loadStation(currentStation + 1));
+
+volumeSlider.addEventListener('input', (e) => {
+  audio.volume = e.target.value / 100;
+});
+
+audio.volume = 0.7;
+stationLabel.textContent = STATIONS[0].name;
+
+// ===== 新闻模块 =====
+function fetchNews() {
+  fetch('https://api.jirengu.com/getHotNews?channel=头条新闻')
+    .then(res => res.json())
+    .then(data => {
+      const ul = document.getElementById('news-list');
+      ul.innerHTML = '';
+      (data.result || []).slice(0, 6).forEach(item => {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = item.url;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.textContent = item.title;
+        li.appendChild(a);
+        ul.appendChild(li);
+      });
+      if (!ul.children.length) {
+        ul.innerHTML = '<li class="news-error">暂无新闻</li>';
+      }
+    })
+    .catch(() => {
+      document.getElementById('news-list').innerHTML = '<li class="news-error">新闻加载失败</li>';
+    });
+}
+
+// ===== 初始化 =====
+function init() {
+  updateClock();
+  fetchWeather();
+  renderIelts();
+  fetchNews();
+
+  setInterval(updateClock, 60000);
+  setInterval(fetchWeather, 10 * 60 * 1000);
+  setInterval(fetchNews, 10 * 60 * 1000);
+}
+
+init();
+</script>
+</body>
+</html>

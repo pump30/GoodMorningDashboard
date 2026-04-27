@@ -1,0 +1,4 @@
+*.png
+.playwright-mcp/
+.superpowers/
+docs/superpowers/
